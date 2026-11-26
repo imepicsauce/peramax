@@ -45,6 +45,9 @@ export function Dashboard({
                 ? "THIS MONTH’S ALLOWANCE"
                 : "TODAY’S ALLOWANCE"}
           </span>
+          <span className="balance-dates" title={plan.frequency === "day" ? formatDate(today, { weekday: "long", month: "long", day: "numeric", year: "numeric" }) : `${formatDate(info.start)} – ${formatDate(info.end, { month: "long", day: "numeric", year: "numeric" })}`}>
+            {plan.frequency === "day" ? formatDate(today) : plan.frequency === "month" ? formatDate(info.start, { month: "short", year: "numeric" }) : `${formatDate(info.start)} – ${formatDate(info.end)}`}
+          </span>
         </div>
         <p className="balance-label">
           {info.left !== null && info.left < 0
@@ -114,15 +117,6 @@ export function Dashboard({
           <span>● Spent</span>
           <span>○ Allowance left</span>
         </div>
-        <p className="balance-dates">
-          {plan.frequency !== "day"
-            ? `${formatDate(info.start)} – ${formatDate(info.end, { month: "short", day: "numeric", year: "numeric" })}${plan.frequency === "week" ? " · Mon–Sun" : ""}`
-            : formatDate(today, {
-                weekday: "long",
-                month: "short",
-                day: "numeric",
-              })}
-        </p>
         {onAdd && (
           <button className="log-expense" onClick={onAdd}>
             Log expense

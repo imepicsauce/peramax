@@ -209,24 +209,66 @@ export function Sheet({
     e.currentTarget.setPointerCapture(e.pointerId);
   }
   useEffect(() => {
+    const dialog = ref.current;
     const viewport = window.visualViewport;
-    if (!open || !viewport) return;
+    if (!open || !dialog) return;
+    let frame = 0;
+    const revealField = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const field = document.activeElement;
+        if (
+          !dialog.open ||
+          closing.current ||
+          !(field instanceof HTMLElement) ||
+          !dialog.contains(field) ||
+          !field.matches("input, textarea, select")
+        )
+          return;
+
+        const bounds = dialog.getBoundingClientRect();
+        const fieldBounds = field.getBoundingClientRect();
+        const viewportTop = viewport?.offsetTop ?? 0;
+        const viewportBottom =
+          viewportTop + (viewport?.height ?? window.innerHeight);
+        const actions = field
+          .closest("form")
+          ?.querySelector<HTMLElement>(".sheet-sticky-actions");
+        const actionsTop =
+          actions && getComputedStyle(actions).position === "sticky"
+            ? actions.getBoundingClientRect().top
+            : Infinity;
+        const top = Math.max(bounds.top, viewportTop) + 12;
+        const bottom = Math.min(bounds.bottom, viewportBottom, actionsTop) - 16;
+
+        if (fieldBounds.bottom > bottom)
+          dialog.scrollTop += fieldBounds.bottom - bottom;
+        else if (fieldBounds.top < top)
+          dialog.scrollTop -= top - fieldBounds.top;
+      });
+    };
     const update = () => {
-      ref.current?.style.setProperty(
-        "--sheet-viewport-height",
-        `${viewport.height}px`,
-      );
-      ref.current?.style.setProperty(
+      const height = viewport?.height ?? window.innerHeight;
+      const offsetTop = viewport?.offsetTop ?? 0;
+      dialog.style.setProperty("--sheet-viewport-height", `${height}px`);
+      dialog.style.setProperty(
         "--sheet-keyboard-offset",
-        `${Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)}px`,
+        `${Math.max(0, window.innerHeight - height - offsetTop)}px`,
       );
+      dialog.toggleAttribute("data-short-viewport", height < 280);
+      revealField();
     };
     update();
-    viewport.addEventListener("resize", update);
-    viewport.addEventListener("scroll", update);
+    dialog.addEventListener("focusin", revealField);
+    window.addEventListener("resize", update);
+    viewport?.addEventListener("resize", update);
+    viewport?.addEventListener("scroll", update);
     return () => {
-      viewport.removeEventListener("resize", update);
-      viewport.removeEventListener("scroll", update);
+      cancelAnimationFrame(frame);
+      dialog.removeEventListener("focusin", revealField);
+      window.removeEventListener("resize", update);
+      viewport?.removeEventListener("resize", update);
+      viewport?.removeEventListener("scroll", update);
     };
   }, [open]);
   return (

@@ -141,6 +141,13 @@ dialog {
 .sheet-sticky-actions {
   bottom: -1px;
 }
+/* A short keyboard viewport needs the full scroll area for form fields. */
+dialog[data-short-viewport] .sheet-sticky-actions {
+  position: static;
+}
+dialog[data-short-viewport] .sheet-sticky-actions::before {
+  display: none;
+}
 .first-run,
 .demo-notice {
   font-size: 14px;
@@ -1217,3 +1224,5 @@ dialog[data-closing="true"]::backdrop {
 .bar-expenses .transaction { min-height: 72px; }
 @media (min-width: 960px) { .bar-expenses .transaction, .bar-expenses .transaction-columns { grid-template-columns: minmax(0, 1fr) 85px 80px minmax(88px, 100px); gap: 8px; } }
 @media (max-width: 359px) { .chart .bars { gap: 4px; } }
+.balance-heading { gap: 8px 12px; align-items: baseline; }
+.balance-heading .balance-dates { margin: 0; font-size: 12px; font-weight: 400; letter-spacing: 0; white-space: nowrap; margin-left: auto; }
