@@ -1,5 +1,6 @@
 import { useBlurPreference, setBlurDisabled } from "../hooks/useBlurPreference";
 import { useState } from "react";
+import { SettingsSwitch } from "../components/SettingsSwitch";
 export function More() {
   const blurDisabled = useBlurPreference();
   const [motion, setMotion] = useState(() => {
@@ -23,21 +24,22 @@ export function More() {
     <div className="more-page">
       <section>
         <h2>Settings</h2>
-        <label className="setting-toggle">
+        <SettingsSwitch checked={motion} onChange={changeMotion}>
           <span>
             <strong>Reduce animations</strong>
             <small>Use less movement throughout the app.</small>
           </span>
-          <input
-            type="checkbox"
-            checked={motion}
-            onChange={(e) => changeMotion(e.target.checked)}
-          />
-        </label>
-        <label className="setting-toggle blur-setting">
-          <span><strong>Disable blur effects</strong><small>Use solid surfaces for better performance.</small></span>
-          <input type="checkbox" checked={blurDisabled} onChange={e => setBlurDisabled(e.target.checked)} />
-        </label>
+        </SettingsSwitch>
+        <SettingsSwitch
+          className="blur-setting"
+          checked={blurDisabled}
+          onChange={setBlurDisabled}
+        >
+          <span>
+            <strong>Disable blur effects</strong>
+            <small>Use solid surfaces for better performance.</small>
+          </span>
+        </SettingsSwitch>
         <div className="setting-info">
           <span>Currency</span>
           <strong>Philippine peso (PHP)</strong>
