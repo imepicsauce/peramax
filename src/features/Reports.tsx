@@ -100,6 +100,9 @@ export function Summary({
         value: sumExpenses(entries.filter((e) => e.category === name)),
       }))
       .sort((a, b) => b.value - a.value)[0];
+  const days = period === "week"
+    ? new Set(entries.map((expense) => expense.date)).size
+    : elapsedDays(start, end, today);
   return (
     <section className="summary">
       <div className="total">
@@ -109,9 +112,9 @@ export function Summary({
         <strong className="bigamount">{money(total)}</strong>
       </div>
       <div className="metric">
-        <span>Daily average</span>
+        <span>{period === "week" ? "Average per spending day" : "Daily average"}</span>
         <strong>
-          {money(Math.round(total / elapsedDays(start, end, today)))}
+          {money(days ? Math.round(total / days) : 0)}
         </strong>
       </div>
       <div className="metric">

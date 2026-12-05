@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { Summary } from "../src/features/Reports";
 import App from "../src/App";
 import { emptyState, type AppState } from "../src/lib/types";
 import { STORAGE_KEY } from "../src/lib/storage";
@@ -14,6 +15,19 @@ import { createExpenseId } from "../src/lib/id";
 const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY)!) as AppState;
 vi.setConfig({ testTimeout: 15000 });
 describe("daily-use UX", () => {
+  it("averages weekly spending over distinct expense dates and handles an empty week", () => {
+    const week = { period: "week" as const, start: "2026-11-09", end: "2026-11-15", today: "2026-11-15" };
+    const expense = { id: "a", date: week.start, amount: 10000, category: "Food", payment: "Cash", note: "" } as const;
+    const view = render(<Summary {...week} entries={[
+      expense,
+      { ...expense, id: "b", amount: 5000 },
+      { ...expense, id: "c", date: "2026-11-12", amount: 15000 },
+    ]} />);
+    const metric = screen.getByText("Average per spending day").parentElement!;
+    expect(metric).toHaveTextContent("₱150.00");
+    view.rerender(<Summary {...week} entries={[]} />);
+    expect(metric).toHaveTextContent("₱0.00");
+  });
   it("logs a quick amount and category, remembers payment across reloads, and leaves details optional", async () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(emptyState()));
     const user = userEvent.setup();
